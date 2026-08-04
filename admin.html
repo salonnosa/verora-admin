@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verora Cosmetics - Admin Panel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        veroraDark: '#0B0B0B',
+                        veroraCard: '#161616',
+                        veroraPink: '#D81B60',
+                        veroraPinkHover: '#AD1457',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-veroraDark text-white font-cairo antialiased min-h-screen flex flex-col">
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen" class="fixed inset-0 bg-veroraDark z-50 flex items-center justify-center p-4">
+        <div class="bg-veroraCard border border-zinc-800 p-8 rounded-2xl w-full max-w-md shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-veroraPink to-purple-600"></div>
+            
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold tracking-wider text-white mb-2">VERORA</h1>
+                <p class="text-xs text-veroraPink tracking-widest uppercase">Cosmetics Admin Panel</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">اختيار اسم الأدمن</label>
+                    <select id="admin-name" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-veroraPink transition">
+                        <option value="" disabled selected>اختر اسمك...</option>
+                        <option value="دعاء">دعاء</option>
+                        <option value="منى">منى</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">كلمة المرور</label>
+                    <input type="password" id="admin-pass" required placeholder="••••••" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-veroraPink transition">
+                </div>
+
+                <div id="login-error" class="text-red-500 text-sm text-center hidden">كلمة المرور غير صحيحة</div>
+
+                <button type="submit" class="w-full bg-veroraPink hover:bg-veroraPinkHover text-white font-bold py-3 rounded-xl transition duration-300 shadow-lg shadow-veroraPink/20">
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <div id="dashboard-screen" class="hidden flex-1 flex flex-col">
+        <!-- شريط التنقل العلوي -->
+        <header class="bg-veroraCard border-b border-zinc-800 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span class="text-xl font-bold tracking-wider text-veroraPink">VERORA</span>
+                <span class="text-xs bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full">لوحة المبيعات</span>
+            </div>
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <span id="current-admin-display" class="text-sm font-semibold text-zinc-300"></span>
+                <button onclick="handleLogout()" class="bg-zinc-800 hover:bg-red-600/20 hover:text-red-400 text-zinc-400 px-4 py-2 rounded-xl text-sm transition flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6">
+            <!-- الإحصائيات السريعة -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-veroraCard border border-zinc-800 p-6 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-zinc-400 text-sm">إجمالي طلباتي</p>
+                        <h3 id="stat-total" class="text-3xl font-bold mt-1 text-white">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-veroraPink/10 text-veroraPink rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-shopping-bag"></i>
+                    </div>
+                </div>
+                <div class="bg-veroraCard border border-zinc-800 p-6 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-zinc-400 text-sm">قيد التجهيز</p>
+                        <h3 id="stat-processing" class="text-3xl font-bold mt-1 text-amber-500">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-amber-500/10 text-amber-500 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+                <div class="bg-veroraCard border border-zinc-800 p-6 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-zinc-400 text-sm">المكتملة</p>
+                        <h3 id="stat-completed" class="text-3xl font-bold mt-1 text-emerald-500">0</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر طلب جديد -->
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold">طلباتي السابقة</h2>
+                <button onclick="openNewOrderModal()" class="bg-veroraPink hover:bg-veroraPinkHover text-white px-6 py-3 rounded-xl font-semibold transition shadow-lg shadow-veroraPink/20 flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>طلب جديد</span>
+                </button>
+            </div>
+
+            <!-- جدول الطلبات -->
+            <div class="bg-veroraCard border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-zinc-900/50 text-zinc-400 text-xs uppercase border-b border-zinc-800">
+                            <tr>
+                                <th class="p-4">رقم الطلب</th>
+                                <th class="p-4">اسم العميل</th>
+                                <th class="p-4">التاريخ</th>
+                                <th class="p-4">الإجمالي</th>
+                                <th class="p-4">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-zinc-800 text-sm">
+                            <!-- تعبئة ديناميكية -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- نافذة (Modal) إنشاء طلب جديد -->
+    <div id="order-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-veroraCard border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl my-8">
+            <div class="bg-zinc-900 px-6 py-4 border-b border-zinc-800 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-white flex items-center space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-cart-plus text-veroraPink"></i>
+                    <span>إنشاء طلب جديد</span>
+                </h3>
+                <button onclick="closeNewOrderModal()" class="text-zinc-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="new-order-form" onsubmit="submitNewOrder(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-1">اسم العميل *</label>
+                        <input type="text" id="client-name" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-veroraPink">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-zinc-400 mb-1">رقم واتساب *</label>
+                        <input type="tel" id="client-phone" required placeholder="01xxxxxxxx" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-veroraPink">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">عنوان التوصيل *</label>
+                    <textarea id="client-address" required rows="2" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-veroraPink"></textarea>
+                </div>
+
+                <hr class="border-zinc-800 my-2">
+
+                <!-- اختيار المنتجات -->
+                <div class="space-y-3">
+                    <label class="block text-sm font-semibold text-zinc-300">اختر المنتج والمخزون</label>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="md:col-span-2">
+                            <select id="product-select" onchange="updateProductDetails()" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-veroraPink">
+                                <option value="" disabled selected>اختر المنتج من القائمة...</option>
+                                <option value="shampoo" data-price="150" data-stock="10">شامبو Velora (متاح: 10) - 150 EGP</option>
+                                <option value="conditioner" data-price="120" data-stock="5">بلسم Velora (متاح: 5) - 120 EGP</option>
+                                <option value="serum" data-price="200" data-stock="0">سيرم شعر (نفذت الكمية)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <input type="number" id="product-qty" min="1" value="1" oninput="calculateTotal()" placeholder="الكمية" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-veroraPink">
+                        </div>
+                    </div>
+                    <div id="product-warning" class="text-red-500 text-xs hidden">الكمية المطلوبة غير متوفرة بالمخزن</div>
+                </div>
+
+                <div class="bg-zinc-900/60 p-4 rounded-xl flex justify-between items-center border border-zinc-800">
+                    <span class="text-zinc-400">الإجمالي الكلي:</span>
+                    <span id="order-total-display" class="text-xl font-bold text-veroraPink">0 EGP</span>
+                </div>
+
+                <div>
+                    <label class="block text-sm text-zinc-400 mb-1">ملاحظات إضافية</label>
+                    <input type="text" id="order-notes" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-veroraPink">
+                </div>
+
+                <div class="flex justify-end space-x-3 space-x-reverse pt-4">
+                    <button type="button" onclick="closeNewOrderModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-5 py-2.5 rounded-xl transition">إلغاء</button>
+                    <button type="submit" id="submit-order-btn" class="bg-veroraPink hover:bg-veroraPinkHover text-white font-bold px-6 py-2.5 rounded-xl transition shadow-lg shadow-veroraPink/20">تأكيد الطلب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script منطق التطبيق -->
+    <script>
+        const passwords = {
+            "دعاء": "225544",
+            "منى": "442255"
+        };
+
+        let currentAdmin = localStorage.getItem('verora_admin');
+        let allOrders = JSON.parse(localStorage.getItem('verora_orders')) || [
+            { id: "VR-2026-000125", client: "محمد أحمد", date: "2026-08-04", total: "300 EGP", status: "جديد", admin: "دعاء" },
+            { id: "VR-2026-000122", client: "سارة خالد", date: "2026-08-03", total: "240 EGP", status: "تم التجهيز", admin: "دعاء" }
+        ];
+
+        if (currentAdmin) {
+            showDashboard();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-name').value;
+            const pass = document.getElementById('admin-pass').value;
+            const errorEl = document.getElementById('login-error');
+
+            if (passwords[name] && passwords[name] === pass) {
+                localStorage.setItem('verora_admin', name);
+                currentAdmin = name;
+                errorEl.classList.add('hidden');
+                showDashboard();
+            } else {
+                errorEl.textContent = "كلمة المرور غير صحيحة";
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('verora_admin');
+            location.reload();
+        }
+
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('current-admin-display').textContent = `الأدمن: ${currentAdmin}`;
+            loadOrders();
+        }
+
+        function loadOrders() {
+            const adminOrders = allOrders.filter(o => o.admin === currentAdmin);
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+
+            document.getElementById('stat-total').textContent = adminOrders.length;
+            document.getElementById('stat-processing').textContent = adminOrders.filter(o => o.status === 'جديد').length;
+            document.getElementById('stat-completed').textContent = adminOrders.filter(o => o.status === 'تم التجهيز').length;
+
+            if(adminOrders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-zinc-500">لا توجد طلبات مسجلة حتى الآن</td></tr>`;
+                return;
+            }
+
+            adminOrders.forEach(order => {
+                let statusBadge = order.status === 'جديد' 
+                    ? '<span class="bg-amber-500/10 text-amber-500 px-3 py-1 rounded-full text-xs">🟡 جديد</span>' 
+                    : '<span class="bg-emerald-500/10 text-emerald-500 px-3 py-1 rounded-full text-xs">🟢 تم التجهيز</span>';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-zinc-900/30 transition">
+                        <td class="p-4 font-mono text-veroraPink">${order.id}</td>
+                        <td class="p-4">${order.client}</td>
+                        <td class="p-4 text-zinc-400">${order.date}</td>
+                        <td class="p-4 font-semibold">${order.total}</td>
+                        <td class="p-4">${statusBadge}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openNewOrderModal() {
+            document.getElementById('order-modal').classList.remove('hidden');
+        }
+
+        function closeNewOrderModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+            document.getElementById('new-order-form').reset();
+            document.getElementById('order-total-display').textContent = '0 EGP';
+        }
+
+        function updateProductDetails() {
+            const select = document.getElementById('product-select');
+            const selectedOption = select.options[select.selectedIndex];
+            const stock = parseInt(selectedOption.getAttribute('data-stock') || 0);
+            
+            if(stock === 0) {
+                alert("عذراً، هذا المنتج غير متوفر في المخزن حالياً.");
+                select.value = "";
+            }
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const select = document.getElementById('product-select');
+            const selectedOption = select.options[select.selectedIndex];
+            if (!selectedOption.value) return;
+
+            const price = parseFloat(selectedOption.getAttribute('data-price') || 0);
+            const stock = parseInt(selectedOption.getAttribute('data-stock') || 0);
+            const qty = parseInt(document.getElementById('product-qty').value) || 1;
+            const warningEl = document.getElementById('product-warning');
+            const submitBtn = document.getElementById('submit-order-btn');
+
+            if (qty > stock) {
+                warningEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                warningEl.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            const total = price * qty;
+            document.getElementById('order-total-display').textContent = `${total} EGP`;
+        }
+
+        function submitNewOrder(e) {
+            e.preventDefault();
+            const select = document.getElementById('product-select');
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseFloat(selectedOption.getAttribute('data-price') || 0);
+            const qty = parseInt(document.getElementById('product-qty').value) || 1;
+
+            const newOrder = {
+                id: "VR-2026-" + Math.floor(100000 + Math.random() * 900000),
+                client: document.getElementById('client-name').value,
+                date: new Date().toISOString().split('T')[0],
+                total: (price * qty) + " EGP",
+                status: "جديد",
+                admin: currentAdmin
+            };
+
+            allOrders.unshift(newOrder);
+            localStorage.setItem('verora_orders', JSON.stringify(allOrders));
+
+            alert("تم إرسال الطلب بنجاح وتم خصمه من المخزن.");
+            closeNewOrderModal();
+            loadOrders();
+        }
+    </script>
+</body>
+</html>
